@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>кефир</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0f;
+    --bg2: #0f0f18;
+    --surface: rgba(255,255,255,0.035);
+    --surface-hover: rgba(255,255,255,0.07);
+    --border: rgba(255,255,255,0.07);
+    --border-hover: rgba(180,160,255,0.3);
+    --text: #e8e6f0;
+    --text-muted: rgba(232,230,240,0.45);
+    --text-dim: rgba(232,230,240,0.25);
+    --accent: #b89fff;
+    --accent2: #8b6fff;
+    --accent-glow: rgba(139,111,255,0.18);
+    --white: #ffffff;
+    --font-display: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.65;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ─── PRELOADER ─── */
+  #preloader {
+    position: fixed; inset: 0; z-index: 9999;
+    background: var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column; gap: 24px;
+    transition: opacity .6s ease, visibility .6s ease;
+  }
+  #preloader.hidden { opacity: 0; visibility: hidden; }
+  .pre-logo {
+    font-family: var(--font-display);
+    font-size: clamp(28px, 6vw, 48px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--white);
+  }
+  .pre-logo span { color: var(--accent); }
+  .pre-bar {
+    width: 140px; height: 2px;
+    background: var(--border);
+    border-radius: 2px; overflow: hidden;
+  }
+  .pre-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    border-radius: 2px;
+    animation: preload 1.6s ease forwards;
+  }
+  @keyframes preload { from { width: 0 } to { width: 100% } }
+
+  /* ─── CANVAS BG ─── */
+  #bg-canvas {
+    position: fixed; inset: 0; z-index: 0;
+    pointer-events: none;
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 20px 40px;
+    display: flex; align-items: center; justify-content: space-between;
+    transition: background .4s, backdrop-filter .4s, border-color .4s;
+  }
+  nav.scrolled {
+    background: rgba(10,10,15,0.75);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: var(--font-display);
+    font-size: 20px; font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--white); text-decoration: none;
+  }
+  .nav-logo span { color: var(--accent); }
+  .nav-links { display: flex; gap: 32px; list-style: none; }
+  .nav-links a {
+    font-size: 14px; font-weight: 500;
+    color: var(--text-muted); text-decoration: none;
+    letter-spacing: 0.02em;
+    transition: color .25s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute; bottom: -4px; left: 0;
+    width: 0; height: 1px;
+    background: var(--accent);
+    transition: width .3s ease;
+  }
+  .nav-links a:hover { color: var(--white); }
+  .nav-links a:hover::after { width: 100%; }
+  .hamburger {
+    display: none; flex-direction: column; gap: 5px; cursor: pointer;
+    background: none; border: none; padding: 4px;
+  }
+  .hamburger span {
+    display: block; width: 24px; height: 1.5px;
+    background: var(--text); border-radius: 2px;
+    transition: transform .3s, opacity .3s;
+  }
+  .hamburger.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+  .hamburger.open span:nth-child(2) { opacity: 0; }
+  .hamburger.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+  .mobile-menu {
+    display: none; position: fixed; inset: 0; z-index: 99;
+    background: rgba(10,10,15,0.97); backdrop-filter: blur(20px);
+    flex-direction: column; align-items: center; justify-content: center; gap: 36px;
+  }
+  .mobile-menu.open { display: flex; }
+  .mobile-menu a {
+    font-family: var(--font-display); font-size: 32px; font-weight: 700;
+    color: var(--text); text-decoration: none;
+    transition: color .2s;
+  }
+  .mobile-menu a:hover { color: var(--accent); }
+
+  /* ─── SECTIONS WRAPPER ─── */
+  main { position: relative; z-index: 1; }
+  section { position: relative; }
+
+  /* ─── HERO ─── */
+  #hero {
+    min-height: 100svh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 120px 40px 80px;
+    text-align: center;
+    overflow: hidden;
+  }
+  .hero-orb {
+    position: absolute; border-radius: 50%;
+    filter: blur(120px); pointer-events: none;
+  }
+  .orb1 {
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(139,111,255,0.22) 0%, transparent 70%);
+    top: -100px; left: -100px;
+    animation: orb-float 8s ease-in-out infinite;
+  }
+  .orb2 {
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(184,159,255,0.14) 0%, transparent 70%);
+    bottom: -80px; right: -80px;
+    animation: orb-float 10s ease-in-out infinite reverse;
+  }
+  .orb3 {
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(100,80,200,0.12) 0%, transparent 70%);
+    top: 50%; left: 55%;
+    animation: orb-float 12s ease-in-out infinite;
+  }
+  @keyframes orb-float {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(30px, -20px) scale(1.05); }
+    66% { transform: translate(-20px, 30px) scale(0.97); }
+  }
+  .hero-inner { position: relative; z-index: 1; max-width: 800px; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 7px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    font-size: 13px; font-weight: 500;
+    color: var(--text-muted);
+    margin-bottom: 32px;
+    backdrop-filter: blur(10px);
+  }
+  .hero-badge-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+    animation: pulse-dot 2s ease-in-out infinite;
+  }
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: .6; transform: scale(0.8); }
+  }
+  .hero-name {
+    font-family: var(--font-display);
+    font-size: clamp(52px, 10vw, 108px);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: .95;
+    color: var(--white);
+    margin-bottom: 28px;
+  }
+  .hero-name .accent { color: var(--accent); }
+  .hero-desc {
+    font-size: clamp(16px, 2.2vw, 20px);
+    color: var(--text-muted);
+    font-weight: 300;
+    max-width: 580px;
+    margin: 0 auto 44px;
+    line-height: 1.7;
+  }
+  .hero-desc em { color: var(--accent); font-style: normal; font-weight: 400; }
+  .hero-cta {
+    display: flex; flex-wrap: wrap; gap: 14px;
+    justify-content: center;
+  }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 13px 26px;
+    border-radius: 100px;
+    font-family: var(--font-body); font-size: 15px; font-weight: 500;
+    text-decoration: none; cursor: pointer; border: none;
+    transition: transform .25s, box-shadow .25s, background .25s, color .25s;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    color: var(--bg);
+    box-shadow: 0 4px 24px rgba(139,111,255,0.35);
+  }
+  .btn-primary:hover { box-shadow: 0 8px 36px rgba(139,111,255,0.55); }
+  .btn-ghost {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    backdrop-filter: blur(10px);
+  }
+  .btn-ghost:hover {
+    background: var(--surface-hover);
+    border-color: var(--border-hover);
+    color: var(--white);
+  }
+  .hero-scroll {
+    position: absolute; bottom: 36px; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    color: var(--text-dim); font-size: 12px; letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .scroll-line {
+    width: 1px; height: 40px;
+    background: linear-gradient(to bottom, var(--text-dim), transparent);
+    animation: scroll-fade 2s ease-in-out infinite;
+  }
+  @keyframes scroll-fade {
+    0%, 100% { opacity: .3 } 50% { opacity: 1 }
+  }
+
+  /* ─── SECTION COMMON ─── */
+  .section-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 100px 40px;
+  }
+  .section-label {
+    font-size: 12px; font-weight: 600;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+  .section-title {
+    font-family: var(--font-display);
+    font-size: clamp(34px, 5vw, 54px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    color: var(--white);
+    margin-bottom: 20px;
+  }
+  .section-sub {
+    font-size: 17px; color: var(--text-muted); font-weight: 300;
+    max-width: 520px; line-height: 1.7;
+    margin-bottom: 60px;
+  }
+
+  /* ─── ABOUT ─── */
+  #about { background: var(--bg2); }
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px; align-items: start;
+  }
+  .about-bio p {
+    font-size: 16px; color: var(--text-muted); font-weight: 300;
+    margin-bottom: 16px; line-height: 1.75;
+  }
+  .about-bio p strong { color: var(--text); font-weight: 500; }
+  .interests-title {
+    font-family: var(--font-display); font-size: 18px; font-weight: 700;
+    color: var(--white); margin-bottom: 20px;
+  }
+  .interests-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  }
+  .interest-card {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 14px; font-weight: 500; color: var(--text);
+    backdrop-filter: blur(10px);
+    transition: background .25s, border-color .25s, transform .25s;
+    cursor: default;
+  }
+  .interest-card:hover {
+    background: var(--surface-hover);
+    border-color: var(--border-hover);
+    transform: translateY(-2px);
+  }
+  .interest-icon { font-size: 20px; line-height: 1; flex-shrink: 0; }
+
+  /* ─── PORTFOLIO ─── */
+  #portfolio { background: var(--bg); }
+  .portfolio-filters {
+    display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 40px;
+  }
+  .filter-btn {
+    padding: 8px 20px;
+    border-radius: 100px; border: 1px solid var(--border);
+    background: transparent; color: var(--text-muted);
+    font-family: var(--font-body); font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: all .25s;
+  }
+  .filter-btn:hover, .filter-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+  }
+  .portfolio-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    grid-template-rows: 220px 220px 280px;
+    gap: 12px;
+  }
+  /* Row 1: wide landscape | tall portrait | square */
+  .photo-card:nth-child(1) { grid-column: 1 / 6; grid-row: 1 / 2; }
+  .photo-card:nth-child(2) { grid-column: 6 / 9; grid-row: 1 / 3; }
+  .photo-card:nth-child(3) { grid-column: 9 / 13; grid-row: 1 / 2; }
+  /* Row 2 */
+  .photo-card:nth-child(4) { grid-column: 1 / 6; grid-row: 2 / 3; }
+  .photo-card:nth-child(5) { grid-column: 9 / 13; grid-row: 2 / 3; }
+  /* Row 3: full-width cinematic */
+  .photo-card:nth-child(6) { grid-column: 1 / 13; grid-row: 3 / 4; }
+
+  .photo-card {
+    position: relative; overflow: hidden;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    background: var(--surface);
+    transition: transform .35s ease, box-shadow .35s ease, border-color .35s;
+  }
+  .photo-card:hover {
+    transform: scale(1.02);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    border-color: var(--border-hover);
+  }
+  .photo-card img {
+    width: 100%; height: 100%;
+    object-fit: cover; display: block;
+    transition: transform .5s ease;
+  }
+  .photo-card:hover img { transform: scale(1.06); }
+  .photo-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 60%);
+    opacity: 0; transition: opacity .35s;
+    display: flex; align-items: flex-end; padding: 20px;
+  }
+  .photo-card:hover .photo-overlay { opacity: 1; }
+  .photo-label {
+    font-family: var(--font-display); font-size: 14px; font-weight: 600;
+    color: var(--white); letter-spacing: 0.02em;
+  }
+  .zoom-icon {
+    position: absolute; top: 14px; right: 14px;
+    width: 34px; height: 34px; border-radius: 50%;
+    background: rgba(255,255,255,0.1); backdrop-filter: blur(10px);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; transition: opacity .3s;
+    color: var(--white); font-size: 15px;
+  }
+  .photo-card:hover .zoom-icon { opacity: 1; }
+
+  /* ─── MODAL ─── */
+  #modal {
+    position: fixed; inset: 0; z-index: 500;
+    background: rgba(0,0,0,0.88);
+    backdrop-filter: blur(16px);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; visibility: hidden;
+    transition: opacity .35s, visibility .35s;
+    padding: 20px;
+  }
+  #modal.open { opacity: 1; visibility: visible; }
+  .modal-img {
+    max-width: min(88vw, 900px);
+    max-height: 85vh;
+    border-radius: var(--radius);
+    box-shadow: 0 40px 120px rgba(0,0,0,0.8);
+    border: 1px solid var(--border);
+    transform: scale(0.9);
+    transition: transform .35s ease;
+    object-fit: contain;
+  }
+  #modal.open .modal-img { transform: scale(1); }
+  .modal-close {
+    position: fixed; top: 24px; right: 28px;
+    width: 42px; height: 42px; border-radius: 50%;
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--text); font-size: 20px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: background .25s, border-color .25s;
+    backdrop-filter: blur(10px);
+  }
+  .modal-close:hover { background: var(--surface-hover); border-color: var(--border-hover); }
+
+  /* ─── SOCIAL ─── */
+  #social { background: var(--bg2); }
+  .social-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+  }
+  .social-card {
+    display: flex; flex-direction: column; align-items: flex-start;
+    padding: 28px 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    text-decoration: none;
+    backdrop-filter: blur(10px);
+    transition: transform .3s, border-color .3s, background .3s, box-shadow .3s;
+    position: relative; overflow: hidden;
+    gap: 12px;
+  }
+  .social-card::before {
+    content: '';
+    position: absolute; inset: 0;
+    opacity: 0; transition: opacity .35s;
+    border-radius: var(--radius);
+  }
+  .social-card.tg::before { background: radial-gradient(circle at 30% 50%, rgba(41,182,246,0.12), transparent 70%); }
+  .social-card.tt::before { background: radial-gradient(circle at 30% 50%, rgba(255,0,80,0.1), transparent 70%); }
+  .social-card.ig::before { background: radial-gradient(circle at 30% 50%, rgba(225,48,108,0.1), transparent 70%); }
+  .social-card:hover::before { opacity: 1; }
+  .social-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--border-hover);
+    background: var(--surface-hover);
+    box-shadow: 0 16px 48px rgba(0,0,0,0.3);
+  }
+  .social-icon-wrap {
+    width: 48px; height: 48px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    background: var(--surface-hover);
+    border: 1px solid var(--border);
+    transition: transform .3s;
+  }
+  .social-card:hover .social-icon-wrap { transform: scale(1.1) rotate(-4deg); }
+  .social-name {
+    font-family: var(--font-display); font-size: 20px; font-weight: 700;
+    color: var(--white);
+  }
+  .social-handle { font-size: 14px; color: var(--text-muted); font-weight: 300; }
+  .social-arrow {
+    margin-top: auto;
+    font-size: 18px; color: var(--text-dim);
+    transition: transform .3s, color .3s;
+  }
+  .social-card:hover .social-arrow { transform: translate(4px, -4px); color: var(--accent); }
+
+  /* ─── CONTACT ─── */
+  #contact { background: var(--bg); }
+  .contact-inner {
+    text-align: center; max-width: 640px; margin: 0 auto;
+  }
+  .contact-inner .section-sub { margin: 0 auto 48px; }
+  .contact-links { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+
+  /* ─── FOOTER ─── */
+  footer {
+    padding: 32px 40px;
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 12px;
+    position: relative; z-index: 1;
+  }
+  footer p { font-size: 13px; color: var(--text-dim); }
+  footer span { color: var(--accent); }
+
+  /* ─── FADE IN ─── */
+  .fade-up {
+    opacity: 0;
+    transform: translateY(32px);
+    transition: opacity .7s ease, transform .7s ease;
+  }
+  .fade-up.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .fade-up.d1 { transition-delay: .1s }
+  .fade-up.d2 { transition-delay: .2s }
+  .fade-up.d3 { transition-delay: .3s }
+  .fade-up.d4 { transition-delay: .4s }
+  .fade-up.d5 { transition-delay: .5s }
+  .fade-up.d6 { transition-delay: .6s }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 900px) {
+    nav { padding: 18px 24px; }
+    .nav-links { display: none; }
+    .hamburger { display: flex; }
+    .section-inner { padding: 80px 24px; }
+    .about-grid { grid-template-columns: 1fr; gap: 40px; }
+    .portfolio-grid {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: auto;
+    }
+    .photo-card:nth-child(n) {
+      grid-column: auto; grid-row: auto;
+      height: 200px;
+    }
+    .photo-card:nth-child(6) { grid-column: span 2; }
+    .social-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    #hero { padding: 100px 24px 60px; }
+    .portfolio-grid { grid-template-columns: 1fr; }
+    .photo-card:nth-child(n) { grid-column: auto; height: 240px; }
+    .photo-card:nth-child(2) { aspect-ratio: unset; }
+    .interests-grid { grid-template-columns: 1fr; }
+    footer { flex-direction: column; text-align: center; }
+  }
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border-hover); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<!-- PRELOADER -->
+<div id="preloader">
+  <div class="pre-logo">kfr<span>4</span>k</div>
+  <div class="pre-bar"><div class="pre-bar-fill"></div></div>
+</div>
+
+<!-- ANIMATED BG -->
+<canvas id="bg-canvas"></canvas>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">kfr<span>4</span>k</a>
+  <ul class="nav-links">
+    <li><a href="#about">Обо мне</a></li>
+    <li><a href="#portfolio">Портфолио</a></li>
+    <li><a href="#social">Соцсети</a></li>
+    <li><a href="#contact">Контакты</a></li>
+  </ul>
+  <button class="hamburger" id="hamburger" aria-label="Меню">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobile-menu">
+  <a href="#about" class="mm-link">Обо мне</a>
+  <a href="#portfolio" class="mm-link">Портфолио</a>
+  <a href="#social" class="mm-link">Соцсети</a>
+  <a href="#contact" class="mm-link">Контакты</a>
+</div>
+
+<main>
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-orb orb1"></div>
+    <div class="hero-orb orb2"></div>
+    <div class="hero-orb orb3"></div>
+    <div class="hero-inner">
+      <div class="hero-badge fade-up">
+        <span class="hero-badge-dot"></span>
+        Открыт для коллабораций
+      </div>
+      <h1 class="hero-name fade-up d1">
+        kfr<span class="accent">4</span>k
+      </h1>
+      <p class="hero-desc fade-up d2">
+        Фотограф, <em>создатель контента</em> и студент, который любит
+        визуальное творчество, технологии и путешествия.
+      </p>
+      <div class="hero-cta fade-up d3">
+        <a href="#portfolio" class="btn btn-primary">
+          <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          Посмотреть работы
+        </a>
+        <a href="https://t.me/kfr4kk" target="_blank" class="btn btn-ghost">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.96 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+          Написать мне
+        </a>
+      </div>
+    </div>
+    <div class="hero-scroll">
+      <div class="scroll-line"></div>
+      scroll
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="section-inner">
+      <div class="fade-up">
+        <p class="section-label">Кто я</p>
+        <h2 class="section-title">Немного обо мне</h2>
+      </div>
+      <div class="about-grid">
+        <div class="about-bio fade-up d1">
+          <p>Привет, я <strong>kfr4k</strong>. Фотографирую, изучаю технологии, путешествую и собираю воспоминания в кадры.</p>
+          <p>Люблю атмосферные места, горы, вечерний свет и всё, что вызывает эмоции. Через фотографии стараюсь передать не только то, как что-то выглядит, но и то, как это ощущается.</p>
+          <p>Сейчас просто ищу свой путь, пробую новое и создаю вещи, которые самому было бы интересно увидеть.</p>
+          <p style="margin-top:28px">
+            <a href="#contact" class="btn btn-ghost" style="border-radius:var(--radius-sm)">
+              Связаться со мной →
+            </a>
+          </p>
+        </div>
+        <div class="fade-up d2">
+          <p class="interests-title">Мои интересы</p>
+          <div class="interests-grid">
+            <div class="interest-card">
+              <span class="interest-icon">📷</span> Фотография
+            </div>
+            <div class="interest-card">
+              <span class="interest-icon">✈️</span> Путешествия
+            </div>
+            <div class="interest-card">
+              <span class="interest-icon">💻</span> Технологии
+            </div>
+            <div class="interest-card">
+              <span class="interest-icon">🎬</span> Контент
+            </div>
+            <div class="interest-card">
+              <span class="interest-icon">🎨</span> Дизайн
+            </div>
+            <div class="interest-card">
+              <span class="interest-icon">🎶</span> Музыка
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PORTFOLIO -->
+  <section id="portfolio">
+    <div class="section-inner">
+      <div class="fade-up">
+        <p class="section-label">Мои работы</p>
+        <h2 class="section-title">Портфолио</h2>
+        <p class="section-sub">Кадры, которые мне удалось поймать. Нажмите на фото, чтобы рассмотреть подробнее.</p>
+      </div>
+      <div class="portfolio-grid">
+        <div class="photo-card fade-up d1" data-src="photo_2026-06-06_14-32-23.jpg" data-label="Дорога в неизвестность">
+          <img src="photo_2026-06-06_14-32-23.jpg" alt="Дорога в неизвестность" loading="lazy">
+          <div class="photo-overlay"><span class="photo-label">Дорога в неизвестность</span></div>
+          <div class="zoom-icon">⊕</div>
+        </div>
+        <div class="photo-card fade-up d2" data-src="photo_2026-06-06_14-32-03.jpg" data-label="Движение">
+          <img src="photo_2026-06-06_14-32-03.jpg" alt="Движение" loading="lazy">
+          <div class="photo-overlay"><span class="photo-label">Движение</span></div>
+          <div class="zoom-icon">⊕</div>
+        </div>
+        <div class="photo-card fade-up d3" data-src="photo_2026-06-06_14-32-21.jpg" data-label="Карпатские серпантины">
+          <img src="photo_2026-06-06_14-32-21.jpg" alt="Карпатские серпантины" loading="lazy">
+          <div class="photo-overlay"><span class="photo-label">Карпатские серпантины</span></div>
+          <div class="zoom-icon">⊕</div>
+        </div>
+        <div class="photo-card fade-up d4" data-src="photo_2026-06-06_14-32-17.jpg" data-label="Горы Греции">
+          <img src="photo_2026-06-06_14-32-17.jpg" alt="Горы Греции" loading="lazy">
+          <div class="photo-overlay"><span class="photo-label">Горы Греции</span></div>
+          <div class="zoom-icon">⊕</div>
+        </div>
+        <div class="photo-card fade-up d5" data-src="photo_2026-06-06_14-32-43.jpg" data-label="Закат">
+          <img src="photo_2026-06-06_14-32-43.jpg" alt="Закат" loading="lazy">
+          <div class="photo-overlay"><span class="photo-label">Закат</span></div>
+          <div class="zoom-icon">⊕</div>
+        </div>
+        <div class="photo-card fade-up d6" data-src="photo_2026-06-06_14-32-15.jpg" data-label="Высокие татры">
+          <img src="photo_2026-06-06_14-32-15.jpg" alt="Высокие татры" loading="lazy">
+          <div class="photo-overlay"><span class="photo-label">Высокие татры</span></div>
+          <div class="zoom-icon">⊕</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SOCIAL -->
+  <section id="social">
+    <div class="section-inner">
+      <div class="fade-up">
+        <p class="section-label">Найди меня</p>
+        <h2 class="section-title">Социальные сети</h2>
+        <p class="section-sub">Подписывайся — делюсь кадрами, мыслями и процессом за кадром.</p>
+      </div>
+      <div class="social-grid">
+        <a href="https://t.me/ebkfr4k" target="_blank" class="social-card tg fade-up d1">
+          <div class="social-icon-wrap">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="#29b6f6"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.96 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+          </div>
+          <div class="social-name">Telegram</div>
+          <div class="social-handle">@ebkfr4k</div>
+          <div class="social-arrow">↗</div>
+        </a>
+        <a href="https://tiktok.com/@kfr4kk" target="_blank" class="social-card tt fade-up d2">
+          <div class="social-icon-wrap">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="#ff0050"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.32 6.32 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.72a8.18 8.18 0 004.78 1.52V6.79a4.85 4.85 0 01-1.01-.1z"/></svg>
+          </div>
+          <div class="social-name">TikTok</div>
+          <div class="social-handle">@kfr4kk</div>
+          <div class="social-arrow">↗</div>
+        </a>
+        <a href="https://instagram.com/kfr4k" target="_blank" class="social-card ig fade-up d3">
+          <div class="social-icon-wrap">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="url(#ig-grad)">
+              <defs>
+                <linearGradient id="ig-grad" x1="0%" y1="100%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#f9a825"/>
+                  <stop offset="50%" stop-color="#e91e63"/>
+                  <stop offset="100%" stop-color="#9c27b0"/>
+                </linearGradient>
+              </defs>
+              <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/>
+            </svg>
+          </div>
+          <div class="social-name">Instagram</div>
+          <div class="social-handle">@kfr4k</div>
+          <div class="social-arrow">↗</div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="section-inner">
+      <div class="contact-inner">
+        <div class="fade-up">
+          <p class="section-label">Связь</p>
+          <h2 class="section-title">Давай создадим что-то вместе</h2>
+          <p class="section-sub">Есть идея, проект или просто хочешь поговорить — я всегда на связи. Пиши, не стесняйся.</p>
+        </div>
+        <div class="contact-links fade-up d1">
+          <a href="https://t.me/kfr4kk" target="_blank" class="btn btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.96 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+            Написать в Telegram
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2026 <span>kfr4k</span>. Сделано с любовью к деталям.</p>
+  <p>Фотограф · Создатель контента · <span>Студент</span></p>
+</footer>
+
+<!-- MODAL -->
+<div id="modal">
+  <button class="modal-close" id="modal-close">✕</button>
+  <img class="modal-img" id="modal-img" src="" alt="Фото">
+</div>
+
+<script>
+// ── PRELOADER
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('preloader').classList.add('hidden');
+  }, 1800);
+});
+
+// ── CANVAS PARTICLES
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, particles;
+
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', () => { resize(); initParticles(); });
+
+function initParticles() {
+  particles = Array.from({ length: 55 }, () => ({
+    x: Math.random() * W,
+    y: Math.random() * H,
+    r: Math.random() * 1.6 + 0.4,
+    dx: (Math.random() - 0.5) * 0.3,
+    dy: (Math.random() - 0.5) * 0.3,
+    alpha: Math.random() * 0.4 + 0.1,
+    hue: Math.random() > 0.5 ? 265 : 250
+  }));
+}
+initParticles();
+
+function drawParticles() {
+  ctx.clearRect(0, 0, W, H);
+  particles.forEach(p => {
+    p.x += p.dx; p.y += p.dy;
+    if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
+    if (p.y < 0) p.y = H; if (p.y > H) p.y = 0;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = `hsla(${p.hue}, 70%, 75%, ${p.alpha})`;
+    ctx.fill();
+  });
+
+  // draw lines between close particles
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < 120) {
+        ctx.beginPath();
+        ctx.strokeStyle = `hsla(265, 70%, 75%, ${0.06 * (1 - dist / 120)})`;
+        ctx.lineWidth = 0.5;
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(drawParticles);
+}
+drawParticles();
+
+// ── NAV SCROLL
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  navbar.classList.toggle('scrolled', window.scrollY > 40);
+});
+
+// ── HAMBURGER
+const hamburger = document.getElementById('hamburger');
+const mobileMenu = document.getElementById('mobile-menu');
+hamburger.addEventListener('click', () => {
+  hamburger.classList.toggle('open');
+  mobileMenu.classList.toggle('open');
+  document.body.style.overflow = mobileMenu.classList.contains('open') ? 'hidden' : '';
+});
+document.querySelectorAll('.mm-link').forEach(link => {
+  link.addEventListener('click', () => {
+    hamburger.classList.remove('open');
+    mobileMenu.classList.remove('open');
+    document.body.style.overflow = '';
+  });
+});
+
+// ── FADE IN ON SCROLL
+const fadeEls = document.querySelectorAll('.fade-up');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.12 });
+fadeEls.forEach(el => observer.observe(el));
+
+// ── MODAL
+const modal = document.getElementById('modal');
+const modalImg = document.getElementById('modal-img');
+const modalClose = document.getElementById('modal-close');
+
+document.querySelectorAll('.photo-card').forEach(card => {
+  card.addEventListener('click', () => {
+    const src = card.dataset.src;
+    const label = card.dataset.label || '';
+    modalImg.src = src;
+    modalImg.alt = label;
+    modal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  });
+});
+
+function closeModal() {
+  modal.classList.remove('open');
+  document.body.style.overflow = '';
+}
+modalClose.addEventListener('click', closeModal);
+modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+</script>
+</body>
+</html>
